@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Caption & Logo Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">YT</span>
+      <div>
+        <h1>YouTube Caption &amp; Logo Studio</h1>
+        <p>Upload video &rarr; Add corner logo &amp; word-highlighted captions &rarr; Export for YouTube</p>
+      </div>
+    </div>
+    <div class="status-pill" id="serverStatus">Ready</div>
+  </header>
+
+  <main class="layout">
+    <!-- LEFT PANEL: MEDIA & STYLE -->
+    <section class="panel">
+      <div class="card">
+        <h2>1. Upload Video</h2>
+        <label class="dropzone" id="videoDropzone">
+          <input type="file" id="videoInput" accept="video/*" hidden />
+          <div class="dropzone-inner" id="videoDropText">
+            <strong>Click or drag &amp; drop a video</strong>
+            <span>MP4, MOV, WebM up to 500 MB</span>
+          </div>
+        </label>
+        <div class="meta-bar hidden" id="videoMeta"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Corner Logo</h2>
+        <div class="row-between">
+          <label class="check">
+            <input type="checkbox" id="useDefaultLogo" checked />
+            <span>Use default ABC Trainings logo</span>
+          </label>
+          <img src="/api/default-logo" alt="Logo preview" class="logo-thumb" id="logoPreview" />
+        </div>
+        <div class="field-group">
+          <label class="btn-secondary file-btn">
+            Upload Custom Logo (PNG/JPG)
+            <input type="file" id="logoInput" accept="image/*" hidden />
+          </label>
+          <button type="button" class="btn-ghost hidden" id="clearLogoBtn">Remove Logo</button>
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            <span>Position</span>
+            <select id="logoPosition">
+              <option value="top-left" selected>Top-Left (Demo)</option>
+              <option value="top-right">Top-Right</option>
+              <option value="bottom-left">Bottom-Left</option>
+              <option value="bottom-right">Bottom-Right</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Logo Width (<span id="logoWidthVal">270</span>px)</span>
+            <input type="range" id="logoWidth" min="120" max="450" value="270" />
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3. Format, Color &amp; Style</h2>
+        <div class="grid-2">
+          <label class="field">
+            <span>Output Format</span>
+            <select id="formatSelect">
+              <option value="shorts" selected>YouTube Shorts (1080&times;1920)</option>
+              <option value="landscape">YouTube HD (1920&times;1080)</option>
+              <option value="original">Original Aspect Ratio</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Caption Style</span>
+            <select id="captionStyle">
+              <option value="highlight" selected>Word-Highlight Glow</option>
+              <option value="pill">Classic Dark Pill Box</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="field">
+          <span>Highlight Color</span>
+          <div class="swatches" id="colorSwatches">
+            <button type="button" class="swatch active" data-bgr="E8337B" style="background:#7B33E8" title="Purple"></button>
+            <button type="button" class="swatch" data-bgr="F6823B" style="background:#3B82F6" title="Blue"></button>
+            <button type="button" class="swatch" data-bgr="4444EF" style="background:#EF4444" title="Red"></button>
+            <button type="button" class="swatch" data-bgr="0BB3F5" style="background:#F5B30B" title="Gold"></button>
+          </div>
+        </div>
+
+        <div class="toggles">
+          <label class="check"><input type="checkbox" id="colorGrade" checked /> <span>Warm &amp; Vibrant Color Grade</span></label>
+          <label class="check"><input type="checkbox" id="normalizeAudio" checked /> <span>YouTube Audio Normalize (-16 LUFS)</span></label>
+          <label class="check"><input type="checkbox" id="fadeEdges" checked /> <span>Smooth Fade In / Out</span></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: CAPTIONS & EXPORT -->
+    <section class="panel">
+      <div class="card">
+        <div class="row-between">
+          <h2>4. Captions</h2>
+          <div class="btn-row">
+            <label class="btn-secondary file-btn">
+              Import .SRT
+              <input type="file" id="srtInput" accept=".srt,.txt" hidden />
+            </label>
+            <button type="button" class="btn-secondary" id="addRowBtn">+ Add Line</button>
+          </div>
+        </div>
+
+        <div class="ai-box">
+          <div class="ai-row">
+            <select id="targetLang">
+              <option value="English" selected>English</option>
+              <option value="Marathi">Marathi</option>
+              <option value="Hindi">Hindi</option>
+              <option value="Hinglish">Hinglish (Roman)</option>
+              <option value="Original spoken language">Original Language</option>
+            </select>
+            <input type="password" id="geminiKey" placeholder="Gemini API Key (for Auto-Captions)" />
+            <button type="button" class="btn-accent" id="autoCaptionBtn">Auto-Generate</button>
+          </div>
+          <p class="hint" id="aiHint">Upload a video and click Auto-Generate, import an .SRT, or edit lines below.</p>
+        </div>
+
+        <div class="caption-list" id="captionList"></div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <h2>5. Download &amp; Export</h2>
+          <div class="btn-row">
+            <button type="button" class="btn-secondary" id="instantSrtBtn">Download .SRT (Instant)</button>
+            <button type="button" class="btn-primary" id="renderBtn" disabled>Render &amp; Download MP4</button>
+          </div>
+        </div>
+
+        <div class="progress-wrap hidden" id="progressWrap">
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill" style="width:0%"></div>
+          </div>
+          <span class="progress-label" id="progressLabel">0%</span>
+        </div>
+
+        <div class="result-wrap hidden" id="resultWrap">
+          <div class="btn-row">
+            <a id="downloadMp4" class="btn-primary" download>1. Download Edited MP4</a>
+            <a id="openMp4Tab" class="btn-secondary" target="_blank" rel="noopener">2. Open MP4 in New Tab</a>
+            <a id="downloadSrt" class="btn-secondary" download>Download .SRT</a>
+          </div>
+          <video id="resultVideo" controls playsinline></video>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="blob-client.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
